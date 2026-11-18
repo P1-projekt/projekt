@@ -5,6 +5,9 @@
 #include <errno.h>
 #include <string.h>
 
+//kilder for denne fil:
+// https://man7.org/linux/man-pages/man3/termios.3.html
+
 
 #define MSG_SIZE 1024 // 1 kb
 #define TEST_MAX_MSG 100 // 100 beskeder i alt
