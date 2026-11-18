@@ -1,0 +1,6 @@
+* Koden i arduino2.ino
+
+vi printer til Serial.print al vores data, vi laver en interval hvor vi tjekker om der er gået et sekund, som er lige med 1000 ms, og kører tjeks hver gang vi overstiger intervallet.
+
+/TODO
+
