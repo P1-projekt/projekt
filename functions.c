@@ -36,6 +36,10 @@ void calculate(double x[max_inputs], double y[max_inputs], double z[max_inputs],
     double sigma_rms_y = 0;
     double sigma_rms_z = 0;
 
+    double sigma_vdv_x = 0;
+    double sigma_vdv_y = 0;
+    double sigma_vdv_z = 0;
+
     for (int i = 0; i < N; i++){
         sigma_rms_x += (x[i] * x[i]);
         sigma_rms_y += (y[i] * y[i]);
@@ -46,6 +50,13 @@ void calculate(double x[max_inputs], double y[max_inputs], double z[max_inputs],
     *rms_pk_y = sqrt(sigma_rms_y / N);
     *rms_pk_z = sqrt(sigma_rms_z / N);
 
+    sigma_vdv_x = sigma_rms_x * sigma_rms_x;
+    sigma_vdv_y = sigma_rms_y * sigma_rms_y;
+    sigma_vdv_z = sigma_rms_z * sigma_rms_z;
+
+    *vdv_pk_x = pow(sigma_vdv_x, (1/4));
+    *vdv_pk_y = pow(sigma_vdv_y, (1/4));
+    *vdv_pk_z = pow(sigma_vdv_z, (1/4));
 
 }
 
