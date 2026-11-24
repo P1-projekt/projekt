@@ -1,9 +1,28 @@
 #include <stdio.h>
 
+#define max_inputs 100
 
+double inp[max_inputs];
+double x[max_inputs / 3];
+double y[max_inputs / 3];
+double z[max_inputs / 3];
 
+double rms_pk_x;
+double rms_pk_y;
+double rms_pk_z;
+double vdv_pk_x;
+double vdv_pk_y;
+double vdv_pk_z;
 
 void data_input(double inp[], double* x[], double* y[], double* z[]){
+    //Input
+    //SERIAL INPUT
+    
+    //Output
+    //x, y, z
+
+
+
     /*
     CSV FIL:    {2, 5, 6, 8, 5, 3, 2, 4, 6, 8, 9, 4, 5, 9}
 
@@ -14,18 +33,16 @@ void data_input(double inp[], double* x[], double* y[], double* z[]){
 }
 
 
-
-
+//RMS: Root Mean Square
+//VDV: Vibration Dose Value
 void calculate(double x[], double y[], double z[], double* rms_pk_x, double* rms_pk_y, double* rms_pk_z, double* vdv_pk_x, double* vdv_pk_y, double* vdv_pk_z){
-
-
+    
     //SEJ matematisk FORMEL
-
 
 }
 
 
-void display(){
+void display(double rms_pk_x, double rms_pk_y, double rms_pk_z, double vdv_pk_x, double vdv_pk_y, double vdv_pk_z){
 
     //grænseværdier
 
@@ -41,7 +58,7 @@ void display(){
 
 int main(void){
 
-
+    return 0;
 }
 
 
