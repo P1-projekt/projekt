@@ -37,10 +37,9 @@ void CheckMonitorCompatibility(void)
     // but for now the program resizes the GUI
     if (usr_monitorW < DEF_PROGRAM_WIDTH || usr_monitorH < DEF_PROGRAM_HEIGHT)
     {
-        int programW = usr_monitorW * 0.5;
-        int programH = usr_monitorH * 0.5;
+        int programW = usr_monitorW / 2;
+        int programH = usr_monitorH / 2;
     
-        //resizes window and centers on monitor
         SetWindowSize(programW, programH);
         SetWindowPosition(programW / 2, programH / 2);
     }
