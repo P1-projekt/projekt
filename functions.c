@@ -1,17 +1,15 @@
 #include <stdio.h>
 #include <math.h>
 
+#define max_inputs 100
 
 
-<<<<<<< Updated upstream
-=======
 double* rms_pk_x;
 double* rms_pk_y;
 double* rms_pk_z;
 double* vdv_pk_x;
 double* vdv_pk_y;
 double* vdv_pk_z;
->>>>>>> Stashed changes
 
 void data_input(double inp[], double* x[], double* y[], double* z[]){
     /*
@@ -24,14 +22,10 @@ void data_input(double inp[], double* x[], double* y[], double* z[]){
 }
 
 
-<<<<<<< Updated upstream
 
 
-void calculate(double x[], double y[], double z[], double* rms_pk_x, double* rms_pk_y, double* rms_pk_z, double* vdv_pk_x, double* vdv_pk_y, double* vdv_pk_z){
 
 
-    //SEJ matematisk FORMEL
-=======
 //RMS: Root Mean Square
 //VDV: Vibration Dose Value
 void calculate(double x[max_inputs], double y[max_inputs], double z[max_inputs], double* rms_pk_x, double* rms_pk_y, double* rms_pk_z, double* vdv_pk_x, double* vdv_pk_y, double* vdv_pk_z){
@@ -51,7 +45,6 @@ void calculate(double x[max_inputs], double y[max_inputs], double z[max_inputs],
     *rms_pk_x = sqrt(sigma_rms_x / N);
     *rms_pk_y = sqrt(sigma_rms_y / N);
     *rms_pk_z = sqrt(sigma_rms_z / N);
->>>>>>> Stashed changes
 
 
 }
