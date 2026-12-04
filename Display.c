@@ -4,7 +4,14 @@
 #define DEF_PROGRAM_WIDTH 1500
 #define DEF_PROGRAM_HEIGHT 750
 
+void importCSV(char* fpath);
 void CheckMonitorCompatibility(void);
+void draw(void);
+void setup(void);
+
+
+
+float delta_time;
 
 int main(void)
 {
@@ -12,6 +19,10 @@ int main(void)
     CheckMonitorCompatibility();
 
 
+    setup();
+
+    
+    
     while (!WindowShouldClose())
     {
         BeginDrawing();
@@ -39,10 +50,20 @@ void CheckMonitorCompatibility(void)
     {
         int programW = usr_monitorW / 2;
         int programH = usr_monitorH / 2;
-    
+
+	
         SetWindowSize(programW, programH);
         SetWindowPosition(programW / 2, programH / 2);
     }
 
     return;
+}
+
+
+void setup(void) {
+
+  delta_time = GetFrameTime();
+
+
+  
 }
