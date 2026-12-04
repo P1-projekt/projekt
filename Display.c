@@ -1,15 +1,19 @@
 #include "raylib.h"
 #include <stdio.h>
 
-#define DEF_PROGRAM_WIDTH 1500
+#define DEF_PROGRAM_WIDTH 2000
 #define DEF_PROGRAM_HEIGHT 750
 
-void CheckMonitorCompatibility(void);
+void CheckMonitorCompatibility(int *pixelsX, int *pixelsY);
 
 int main(void)
 {
-    InitWindow(DEF_PROGRAM_WIDTH, DEF_PROGRAM_HEIGHT, "Resultater");
-    CheckMonitorCompatibility();
+    int *pixelsX;
+    int *pixelsY;
+    CheckMonitorCompatibility(pixelsX, pixelsY);
+
+    InitWindow(*pixelsX, *pixelsY, "Resultater");
+
 
 
     while (!WindowShouldClose())
@@ -26,23 +30,20 @@ int main(void)
     return 0;
 }
 
-void CheckMonitorCompatibility(void)
+void CheckMonitorCompatibility(int *pixelsX, int *pixelsY)
 {
     //Loads monitor width and height
     int usr_monitor = GetCurrentMonitor();
+
     int usr_monitorH = GetMonitorHeight(usr_monitor);
     int usr_monitorW = GetMonitorWidth(usr_monitor);
 
-    // Maybe this should be changed to closing the program instead, 
-    // but for now the program resizes the GUI
-    if (usr_monitorW < DEF_PROGRAM_WIDTH || usr_monitorH < DEF_PROGRAM_HEIGHT)
-    {
-        int programW = usr_monitorW / 2;
-        int programH = usr_monitorH / 2;
-    
-        SetWindowSize(programW, programH);
-        SetWindowPosition(programW / 2, programH / 2);
+    if (usr_monitorW == 0 || usr_monitorH == 0){
+        perror("Fejl i registrering af monitor");
     }
+
+    *pixelsX = usr_monitorW / 2;
+    *pixelsY = usr_monitorH / 2;
 
     return;
 }
