@@ -1,7 +1,7 @@
 
 #include <Arduino.h>          // Grundlæggende Arduino-funktioner
 #include <Wire.h>             // I2C-kommunikation med sensoren
-#include <Adafruit_Sensor.h>  // Adafruit's fælles sensorbibliotek
+#include <Adafruit_Sensor.h>  // Adafruits fælles sensorbibliotek
 #include <Adafruit_MPU6050.h> // Bibliotek til MPU-6050
 
 
@@ -9,12 +9,10 @@
 // INDSTILLINGER
 // ====================================================
 
-// Hvor lang tid forsøget skal vare.
-// 10.000.000 mikrosekunder svarer til 10 sekunder.
+// Måletiden er 10 sekunder.
 #define MAX_ELAPSED_TIME 10000000UL
 
-// Baud rate bestemmer hastigheden på kommunikationen
-// mellem Arduino og computeren.
+// Baud rate for Serial-kommunikation.
 #define BAUD_RATE 230400
 
 
@@ -28,14 +26,19 @@ unsigned long StartTime;
 // Tiden siden målingens start.
 unsigned long elapsed;
 
-// Variabel til at registrere, om en ny måling er klar.
-// Ændres af interrupt-funktionen.
+// Flag der fortæller, om nye sensordata er klar.
 volatile bool dataReady = false;
+
+// Tæller alle interrupts fra MPU-6050.
+volatile uint32_t interruptCount = 0;
+
+// Tæller antallet af målinger sendt via Serial.
+uint32_t sampleCount = 0;
 
 // Angiver om målingen stadig er aktiv.
 bool measurementRunning = true;
 
-// Opretter et objekt til MPU-6050-sensoren.
+// Opretter sensorobjektet.
 Adafruit_MPU6050 mpu;
 
 
@@ -43,15 +46,15 @@ Adafruit_MPU6050 mpu;
 // INTERRUPT-FUNKTION
 // ====================================================
 
-// Denne funktion kaldes automatisk, når MPU-6050
-// giver besked om, at en ny måling er klar.
-//
-// Sensorens INT-pin forbindes til Arduinoens D2.
+// Funktionen kaldes, hver gang MPU-6050 melder,
+// at en ny måling er klar.
 void sensorInterrupt() {
 
-    // Fortæller hovedprogrammet, at nye data er klar.
-    dataReady = true;
+    // Registrerer et nyt interrupt.
+    interruptCount++;
 
+    // Fortæller hovedprogrammet, at data er klar.
+    dataReady = true;
 }
 
 
@@ -59,7 +62,6 @@ void sensorInterrupt() {
 // SETUP
 // ====================================================
 
-// setup() køres én gang, når Arduinoen starter.
 void setup() {
 
     // Starter Serial-kommunikationen.
@@ -73,35 +75,23 @@ void setup() {
     // START MPU-6050
     // ------------------------------------------------
 
-    // Forsøger at starte MPU-6050.
-    // Standard I2C-adressen er 0x68.
     if (!mpu.begin(0x68)) {
 
         Serial.println("ERROR: MPU6050 not found!");
 
-        // Stopper programmet, hvis sensoren ikke findes.
         while (1);
-
     }
 
-
-    // Indstiller accelerometerets måleområde til +/- 2 G.
+    // Accelerometerets måleområde: +/- 2 G.
     mpu.setAccelerometerRange(MPU6050_RANGE_2_G);
 
-    // Indstiller gyroskopets måleområde.
-    // Vi bruger ikke gyroskopdata i denne måling,
-    // men vælger alligevel et måleområde.
+    // Gyroskopets måleområde.
     mpu.setGyroRange(MPU6050_RANGE_250_DEG);
 
-    // Indstiller sensorens digitale lavpasfilter.
-    // 94 Hz er filterets omtrentlige båndbredde.
+    // Aktiverer sensorens digitale lavpasfilter.
     mpu.setFilterBandwidth(MPU6050_BAND_94_HZ);
 
-    // Indstiller sensorens sample rate.
-    //
-    // Med DLPF aktiveret er grundfrekvensen 1000 Hz.
-    // Divider 1 giver:
-    // 1000 / (1 + 1) = 500 Hz.
+    // Indstiller sample rate til 500 Hz.
     mpu.setSampleRateDivisor(1);
 
 
@@ -109,23 +99,15 @@ void setup() {
     // AKTIVER DATA READY INTERRUPT
     // ------------------------------------------------
 
-    // MPU-6050 har interne registre til interrupt-indstillinger.
-    //
-    // Register 0x38 = INT_ENABLE.
-    // Bit 0 = DATA_RDY_EN.
-    //
-    // Værdien 0x01 aktiverer DATA READY-interruptet.
+    // Register 0x38 er INT_ENABLE.
+    // Bit 0 aktiverer DATA_READY-interruptet.
 
     Wire.beginTransmission(0x68);
     Wire.write(0x38);
     Wire.write(0x01);
     Wire.endTransmission();
 
-
-    // Konfigurerer Arduinoens D2 som interrupt-input.
-    //
-    // RISING betyder, at interruptet aktiveres,
-    // når signalet går fra LOW til HIGH.
+    // Forbinder sensorens INT-pin til Arduino D2.
     attachInterrupt(
         digitalPinToInterrupt(2),
         sensorInterrupt,
@@ -137,12 +119,18 @@ void setup() {
     // START MÅLING
     // ------------------------------------------------
 
-// Sender besked om, at målingen starter.
-Serial.println("START");
+    // Venter på at Serial er klar.
+    //while (!Serial) {
+    //}
 
-// Starter tidtagningen efter START er sendt.
-StartTime = micros();
+    // Giver computeren tid til at starte modtagelsen.
+    delay(2000);
 
+    // Fortæller C-programmet, at data begynder.
+    Serial.println("START");
+
+    // Starter tidtagningen.
+    StartTime = micros();
 }
 
 
@@ -150,21 +138,12 @@ StartTime = micros();
 // LOOP
 // ====================================================
 
-// loop() gentages konstant, mens Arduinoen kører.
 void loop() {
 
-    // Hvis målingen er afsluttet, foretages der ikke flere målinger.
+    // Afslutter loopet, hvis målingen er stoppet.
     if (!measurementRunning) {
         return;
     }
-
-
-    // Henter det aktuelle tidspunkt.
-    unsigned long currentTime = micros();
-
-    // Beregner tiden siden målingens start.
-    // Resultatet er i mikrosekunder.
-    elapsed = currentTime - StartTime;
 
 
     // ------------------------------------------------
@@ -177,12 +156,33 @@ void loop() {
     // Kontrollerer om der er gået 10 sekunder.
     if (elapsed >= MAX_ELAPSED_TIME) {
 
-        // Stopper målingen.
         measurementRunning = false;
 
-        // Sender afslutningsbesked til computeren.
+        // Kopierer interrupt-tælleren sikkert.
+        // Interrupts deaktiveres kortvarigt, fordi
+        // Arduino Uno er en 8-bit mikrocontroller.
+        noInterrupts();
+        uint32_t totalInterrupts = interruptCount;
+        interrupts();
+
+        // Udskriver målingens faktiske varighed.
+        Serial.print("ELAPSED_US: ");
+        Serial.println(elapsed);
+
+        // Udskriver antallet af interrupts.
+        Serial.print("INTERRUPTS: ");
+        Serial.println(totalInterrupts);
+
+        // Udskriver antallet af sendte målinger.
+        Serial.print("SAMPLES_SENT: ");
+        Serial.println(sampleCount);
+
+        // Fortæller C-programmet, at data er afsluttet.
         Serial.println("END");
-        
+
+        // Sikrer at alle data er sendt.
+        Serial.flush();
+
         return;
     }
 
@@ -191,37 +191,29 @@ void loop() {
     // KONTROL AF SENSOR DATA READY
     // ------------------------------------------------
 
-    // Kontrollerer om sensoren har meldt,
-    // at en ny måling er klar.
     if (dataReady) {
 
-        // Slår interrupts midlertidigt fra,
-        // mens vi nulstiller flaget.
+        // Nulstiller flaget sikkert.
         noInterrupts();
-
         dataReady = false;
-
         interrupts();
 
 
-        // Opretter variabler til sensorens målinger.
+        // Opretter variabler til sensordata.
         sensors_event_t acceleration;
         sensors_event_t gyro;
         sensors_event_t temperature;
 
-
-        // Henter accelerationsdata, gyroskopdata
-        // og temperatur fra MPU-6050.
-        mpu.getEvent(&acceleration, &gyro, &temperature);
-
-
-        // Henter tidspunktet for behandlingen af målingen.
-        // Tiden angives i mikrosekunder.
-        unsigned long sampleTime = micros() - StartTime;
+        // Henter de nyeste data fra MPU-6050.
+        mpu.getEvent(
+            &acceleration,
+            &gyro,
+            &temperature
+        );
 
 
         // ------------------------------------------------
-        // GEM ACCELERATIONSVÆRDIER
+        // HENT ACCELERATION
         // ------------------------------------------------
 
         // Acceleration i X-retningen (m/s^2).
@@ -238,19 +230,15 @@ void loop() {
         // SEND DATA TIL COMPUTEREN
         // ------------------------------------------------
 
-        // Sender X-accelerationen med 3 decimaler.
         Serial.print(x, 3);
-
         Serial.print(",");
 
-        // Sender Y-accelerationen med 3 decimaler.
         Serial.print(y, 3);
-
         Serial.print(",");
 
-        // Sender Z-accelerationen med 3 decimaler.
-        // println afslutter linjen med et linjeskift.
         Serial.println(z, 3);
 
+        // Registrerer at en måling er sendt.
+        sampleCount++;
     }
 }
