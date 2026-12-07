@@ -117,14 +117,14 @@ void DrawBackgroundShapes(void)
 void DrawGraph(void)
 {
     // Graph x and y lines
-    Vector2 XYAxisSTART = {PercentToPixelsWidth(4), PercentToPixelsHeight(44)};
-    Vector2 YAxisEnd = {PercentToPixelsWidth(4), PercentToPixelsHeight(11)};
-    Vector2 XAxisEnd = {PercentToPixelsWidth(96), PercentToPixelsHeight(44)};
-    Vector2 OriginSTART = {PercentToPixelsWidth(4), PercentToPixelsHeight(27)};
-    Vector2 OriginEnd = {PercentToPixelsWidth(96), PercentToPixelsHeight(27)};
-    DrawLineEx(XYAxisSTART, YAxisEnd, 2.0f, BLACK);
-    DrawLineEx(XYAxisSTART, XAxisEnd, 2.0f, BLACK);
-    DrawLineDashed(OriginSTART, OriginEnd, DASH_SIZE, DASH_LENGTH, BLACK);
+    Vector2 LeftGraphStart = {PercentToPixelsWidth(4), PercentToPixelsHeight(44)};
+    Vector2 UpwardEnd = {PercentToPixelsWidth(4), PercentToPixelsHeight(11)};
+    Vector2 RightGraphEnd = {PercentToPixelsWidth(96), PercentToPixelsHeight(44)};
+    Vector2 CenterLeft = {PercentToPixelsWidth(4), PercentToPixelsHeight(27)};
+    Vector2 CenterRight = {PercentToPixelsWidth(96), PercentToPixelsHeight(27)};
+    DrawLineEx(LeftGraphStart, UpwardEnd, 2.0f, BLACK);
+    DrawLineEx(LeftGraphStart, RightGraphEnd, 2.0f, BLACK);
+    DrawLineDashed(CenterLeft, CenterRight, DASH_SIZE, DASH_LENGTH, BLACK);
 
     // Dummy arrays
     double AccelerationX[11] = {12.0, 1.0, 15.0, 6.5, -3.2, 1.2, 8.4, 2.17, 19, 10, -19};
@@ -147,15 +147,15 @@ void DrawGraph(void)
     Vector2 DataPointX[NumberOfElementsInArray];
 
     // Height and Width of graph area. Used to determined range area.
-    double GraphWidth = XAxisEnd.x - XYAxisSTART.x;
-    double GraphHeight = XYAxisSTART.y - YAxisEnd.y;
+    double GraphWidth = RightGraphEnd.x - LeftGraphStart.x;
+    double GraphHeight = LeftGraphStart.y - UpwardEnd.y;
 
     // Assigns the x and y value for each point and converts the position to pixels.
     for (int i = 0; i < NumberOfElementsInArray; i++)
     {
         T_Axes[i] = i / DATA_PER_SECOND;
-        DataPointX[i].x = XYAxisSTART.x + (T_Axes[i] / MaxTime) * GraphWidth;
-        DataPointX[i].y = (XYAxisSTART.y - GraphHeight / 2) - (AccelerationX[i] / MaxAcceleration) * (GraphHeight / 2);
+        DataPointX[i].x = LeftGraphStart.x + (T_Axes[i] / MaxTime) * GraphWidth;
+        DataPointX[i].y = (LeftGraphStart.y - GraphHeight / 2) - (AccelerationX[i] / MaxAcceleration) * (GraphHeight / 2);
     }
 
     DrawLineStrip(DataPointX, NumberOfElementsInArray, BLUE);
