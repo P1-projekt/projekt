@@ -9,6 +9,8 @@
 #define DASH_SIZE 4
 #define DASH_LENGTH 2
 
+
+#define MONITOR_USED_PERCENTAGE 0.75
 // Struct used to define sizes in pixels
 struct PixelSize
 {
@@ -62,7 +64,7 @@ void ProgramSetup(PixelSize *ProgramSize)
     MonitorSize.Height = GetMonitorHeight(usr_monitor);
     MonitorSize.Width = GetMonitorWidth(usr_monitor);
 
-    if (MonitorSize.Width == 0 || MonitorSize.Height == 0)
+    if (!MonitorSize.Width || !MonitorSize.Height)
     {
         perror("Fejl i registrering af monitor");
         CloseWindow();
@@ -70,8 +72,8 @@ void ProgramSetup(PixelSize *ProgramSize)
     }
 
     // Resizes the program to 75% monitor height and width
-    ProgramSize->Width = MonitorSize.Width * 0.75;
-    ProgramSize->Height = MonitorSize.Height * 0.75;
+    ProgramSize->Width = MonitorSize.Width * MONITOR_USED_PERCENTAGE;
+    ProgramSize->Height = MonitorSize.Height * MONITOR_USED_PERCENTAGE;
     SetWindowSize(ProgramSize->Width, ProgramSize->Height);
 
     // Centers program position
@@ -141,11 +143,23 @@ void DrawGraph(void)
     double MaxTime = (NumberOfElementsInArray - 1) / DATA_PER_SECOND;
 
     // The highest acceleration unit.
-    double MaxAcceleration = HighestNumberInArray(AccelerationX, NumberOfElementsInArray);
+    double MaxAccelerationX =
+        HighestNumberInArray(AccelerationX, NumberOfElementsInArray);
+    double MaxAccelerationY =
+        HighestNumberInArray(AccelerationY, NumberOfElementsInArray);
+
+    double MaxAccelerationZ =
+        HighestNumberInArray(AccelerationZ, NumberOfElementsInArray);
+
+    
     double MinAcceleration = LowestNumberInArray(AccelerationX, NumberOfElementsInArray);
 
     Vector2 DataPointX[NumberOfElementsInArray];
 
+    Vector2 DataPointY[NumberOfElementsInArray];
+
+    Vector2 DataPointZ[NumberOfElementsInArray];
+    
     // Height and Width of graph area. Used to determined range area.
     double GraphWidth = RightGraphEnd.x - LeftGraphStart.x;
     double GraphHeight = LeftGraphStart.y - UpwardEnd.y;
@@ -154,12 +168,28 @@ void DrawGraph(void)
     for (int i = 0; i < NumberOfElementsInArray; i++)
     {
         T_Axes[i] = i / DATA_PER_SECOND;
+
+
         DataPointX[i].x = LeftGraphStart.x + (T_Axes[i] / MaxTime) * GraphWidth;
-        DataPointX[i].y = (LeftGraphStart.y - GraphHeight / 2) - (AccelerationX[i] / MaxAcceleration) * (GraphHeight / 2);
+        DataPointY[i].x = LeftGraphStart.x + (T_Axes[i] / MaxTime) * GraphWidth;
+        DataPointZ[i].x = LeftGraphStart.x + (T_Axes[i] / MaxTime) * GraphWidth;
+
+
+
+        
+        DataPointX[i].y = (LeftGraphStart.y - GraphHeight / 2) - (AccelerationX[i] / MaxAccelerationX) * (GraphHeight / 2);
+        DataPointY[i].y = (LeftGraphStart.y - GraphHeight / 2) - (AccelerationY[i] / MaxAccelerationY) * (GraphHeight / 2);
+        DataPointZ[i].y = (LeftGraphStart.y - GraphHeight / 2) - (AccelerationY[i] / MaxAccelerationZ) * (GraphHeight / 2);
+	
+
     }
 
-    DrawLineStrip(DataPointX, NumberOfElementsInArray, BLUE);
 
+
+    DrawLineStrip(DataPointX, NumberOfElementsInArray, RED);
+    DrawLineStrip(DataPointY, NumberOfElementsInArray, GREEN);
+    DrawLineStrip(DataPointZ, NumberOfElementsInArray, PURPLE);
+    
     return;
 }
 
