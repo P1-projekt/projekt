@@ -131,11 +131,7 @@ void DrawGraph(void)
     DrawLineEx(LeftGraphStart, RightGraphEnd, 2.0f, BLACK);
     DrawLineDashed(CenterLeft, CenterRight, DASH_SIZE, DASH_LENGTH, BLACK);
 
-    // Dummy arrays
-    // double AccelerationX[11] = {12.0, 1.0, 15.0, 6.5, -3.2, 1.2, 8.4, 2.17, 19, 10, -19};
-    // double AccelerationY[10] = {10.2, 5, 9, 3, 2, 1, 10, 15, 12, 13};
-    // double AccelerationZ[10] = {12.0, 1.0, 15.0, 6.5, 3.2, 1.2, 8.4, 2.17, 19, 10};
-
+    // Dummy datapoints
     double AccelerationX[30] = {
         0.12, 0.24, 0.38, -0.51, -0.63,
         0.42, 1.18, 3.15, 8.32, 15.48,
