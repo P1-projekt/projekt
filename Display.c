@@ -1,11 +1,13 @@
 #include "raylib.h"
 #include <stdio.h>
-
-
+#include <math.h>
 
 #define ROUNDNESS_EDGE 0.05f
 #define LINES_EDGE 50
-#define OUT_OF_RANGE(number) (number <= 0 && number > 100)
+#define OUT_OF_RANGE(number) (number <= 0 || number > 100)
+#define DATA_PER_SECOND 1000.0
+#define DASH_SIZE 4
+#define DASH_LENGTH 2
 
 // Struct used to define sizes in pixels
 struct PixelSize
@@ -32,6 +34,8 @@ void DrawBackgroundShapes(void);
 void DrawGraph(void);
 int PercentToPixelsHeight(int Percent);
 int PercentToPixelsWidth(int Percent);
+double HighestNumberInArray(double *AccelerationArray, int NumberOfElementsInArray);
+double LowestNumberInArray(double *AccelerationArray, int NumberOfElementsInArray);
 
 int main(void)
 {
@@ -45,8 +49,8 @@ int main(void)
     return 0;
 }
 
-void ProgramSetup(PixelSize *ProgramSize) {
-
+void ProgramSetup(PixelSize *ProgramSize)
+{
 
     PixelSize MonitorSize;
     PixelPosition CenterProgramPosition;
@@ -112,37 +116,56 @@ void DrawBackgroundShapes(void)
 
 void DrawGraph(void)
 {
-    int ticker;
-
     // Graph x and y lines
-    Vector2 TStart = {PercentToPixelsWidth(4), PercentToPixelsHeight(44)};
-    Vector2 TA_End = {PercentToPixelsWidth(4), PercentToPixelsHeight(11)};
-    Vector2 AEnd = {PercentToPixelsWidth(96), PercentToPixelsHeight(44)};
-    DrawLineEx(TStart, TA_End, 2.0f, BLACK);
-    DrawLineEx(TStart, AEnd, 2.0f, BLACK);
+    Vector2 XYAxisSTART = {PercentToPixelsWidth(4), PercentToPixelsHeight(44)};
+    Vector2 YAxisEnd = {PercentToPixelsWidth(4), PercentToPixelsHeight(11)};
+    Vector2 XAxisEnd = {PercentToPixelsWidth(96), PercentToPixelsHeight(44)};
+    Vector2 OriginSTART = {PercentToPixelsWidth(4), PercentToPixelsHeight(27)};
+    Vector2 OriginEnd = {PercentToPixelsWidth(96), PercentToPixelsHeight(27)};
+    DrawLineEx(XYAxisSTART, YAxisEnd, 2.0f, BLACK);
+    DrawLineEx(XYAxisSTART, XAxisEnd, 2.0f, BLACK);
+    DrawLineDashed(OriginSTART, OriginEnd, DASH_SIZE, DASH_LENGTH, BLACK);
 
-    double arrayX[10] = {12.0, 1.0, 15.0, 6.5, 3.2, 1.2, 8.4, 2.17, 19, 10};
-    double arrayY[10] = {10.2, 5, 9, 3, 2, 1, 10, 15, 12, 13};
-    double arrayZ[10] = {12.0, 1.0, 15.0, 6.5, 3.2, 1.2, 8.4, 2.17, 19, 10};
-    double arrayT[10] = {0.001,0.002,0.003,0.004,.0.005,0.006,0.007,0.008,0.009};
-    // TODO define MAX og MIN Pixel range
-    // range er fra percent(44) og percent(11) i Y
-    // i x er det 4 og 96
-    DrawCircle(PercentToPixelsWidth(4), (PercentToPixelsHeight(11)), 3.0f, BLUE);
+    // Dummy arrays
+    double AccelerationX[11] = {12.0, 1.0, 15.0, 6.5, -3.2, 1.2, 8.4, 2.17, 19, 10, -19};
+    double AccelerationY[10] = {10.2, 5, 9, 3, 2, 1, 10, 15, 12, 13};
+    double AccelerationZ[10] = {12.0, 1.0, 15.0, 6.5, 3.2, 1.2, 8.4, 2.17, 19, 10};
 
-    for (int i = 0; i < 10; i++) {
+    // Finds the number of element in the acceleration arrays
+    int NumberOfElementsInArray = sizeof(AccelerationX) / sizeof(double);
 
-      DrawLine
+    // Initializes a array to store the values in x (or t) axes, ex. 0.001, 0.002 .. etc.
+    double T_Axes[NumberOfElementsInArray];
 
+    // The last time unit, equals to the last element in the array
+    double MaxTime = (NumberOfElementsInArray - 1) / DATA_PER_SECOND;
+
+    // The highest acceleration unit.
+    double MaxAcceleration = HighestNumberInArray(AccelerationX, NumberOfElementsInArray);
+    double MinAcceleration = LowestNumberInArray(AccelerationX, NumberOfElementsInArray);
+
+    Vector2 DataPointX[NumberOfElementsInArray];
+
+    // Height and Width of graph area. Used to determined range area.
+    double GraphWidth = XAxisEnd.x - XYAxisSTART.x;
+    double GraphHeight = XYAxisSTART.y - YAxisEnd.y;
+
+    // Assigns the x and y value for each point and converts the position to pixels.
+    for (int i = 0; i < NumberOfElementsInArray; i++)
+    {
+        T_Axes[i] = i / DATA_PER_SECOND;
+        DataPointX[i].x = XYAxisSTART.x + (T_Axes[i] / MaxTime) * GraphWidth;
+        DataPointX[i].y = (XYAxisSTART.y - GraphHeight / 2) - (AccelerationX[i] / MaxAcceleration) * (GraphHeight / 2);
     }
 
-   
+    DrawLineStrip(DataPointX, NumberOfElementsInArray, BLUE);
+
     return;
 }
 
 int PercentToPixelsHeight(int Percent)
 {
-  if (OUT_OF_RANGE(Percent))
+    if (OUT_OF_RANGE(Percent))
     {
         perror("Procent er ikke i range 1 .. 100");
         return 0;
@@ -153,7 +176,7 @@ int PercentToPixelsHeight(int Percent)
 
 int PercentToPixelsWidth(int Percent)
 {
-  if (OUT_OF_RANGE(Percent))
+    if (OUT_OF_RANGE(Percent))
     {
         perror("Procent er ikke i range 1 .. 100");
         return 0;
@@ -168,4 +191,34 @@ void DrawTextTitles(void)
     DrawText("Vibrationsanalyse", PercentToPixelsWidth(2), PercentToPixelsHeight(2), PercentToPixelsHeight(3), BLACK);
     DrawText("Dashboard for analyse af RMS & VDV", PercentToPixelsWidth(2), PercentToPixelsHeight(6), PercentToPixelsHeight(2), BLACK);
     return;
+}
+
+double HighestNumberInArray(double *AccelerationArray, int NumberOfElementsInArray)
+{
+    double MaxAcceleration = AccelerationArray[0];
+
+    for (int i = 1; i < NumberOfElementsInArray; i++)
+    {
+        if (fabs(AccelerationArray[i]) > MaxAcceleration)
+        {
+            MaxAcceleration = fabs(AccelerationArray[i]);
+        }
+    }
+
+    return MaxAcceleration;
+}
+
+double LowestNumberInArray(double *AccelerationArray, int NumberOfElementsInArray)
+{
+    double MinAcceleration = AccelerationArray[0];
+
+    for (int i = 1; i < NumberOfElementsInArray; i++)
+    {
+        if (AccelerationArray[i] < MinAcceleration)
+        {
+            MinAcceleration = AccelerationArray[i];
+        }
+    }
+
+    return MinAcceleration;
 }
