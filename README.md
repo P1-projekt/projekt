@@ -7,3 +7,11 @@ For compiler:
 opengl32 -lgdi32 -lwinmm
 
 gcc Display.c -o Display.exe -lraylib -lopengl32 -lgdi32 -lwinmm
+
+
+
+
+gcc skal være ucrt64 på Windows!
+
+
+

@@ -1,6 +1,12 @@
 #include "raylib.h"
 #include <stdio.h>
 
+
+
+#define ROUNDNESS_EDGE 0.05f
+#define LINES_EDGE 50
+#define OUT_OF_RANGE(number) (number <= 0 && number > 100)
+
 // Struct used to define sizes in pixels
 struct PixelSize
 {
@@ -39,8 +45,9 @@ int main(void)
     return 0;
 }
 
-void ProgramSetup(PixelSize *ProgramSize)
-{
+void ProgramSetup(PixelSize *ProgramSize) {
+
+
     PixelSize MonitorSize;
     PixelPosition CenterProgramPosition;
 
@@ -93,13 +100,13 @@ void DrawBackgroundShapes(void)
     Rectangle VDV = {PercentToPixelsWidth(51), PercentToPixelsHeight(51), PercentToPixelsWidth(47), PercentToPixelsHeight(48)};
 
     // Graph for raw input
-    DrawRectangleRounded(Graph, 0.05f, 100, LIGHTGRAY);
+    DrawRectangleRounded(Graph, ROUNDNESS_EDGE, LINES_EDGE, LIGHTGRAY);
 
     // Box for RMS
-    DrawRectangleRounded(RMS, 0.05f, 100, LIGHTGRAY);
+    DrawRectangleRounded(RMS, ROUNDNESS_EDGE, LINES_EDGE, LIGHTGRAY);
 
     // Box for VDV
-    DrawRectangleRounded(VDV, 0.05f, 100, LIGHTGRAY);
+    DrawRectangleRounded(VDV, ROUNDNESS_EDGE, LINES_EDGE, LIGHTGRAY);
     return;
 }
 
@@ -114,19 +121,28 @@ void DrawGraph(void)
     DrawLineEx(TStart, TA_End, 2.0f, BLACK);
     DrawLineEx(TStart, AEnd, 2.0f, BLACK);
 
-    for (int i = 1; i <= 10; i++)
-    {
-        ticker += 100 * i / 10;
+    double arrayX[10] = {12.0, 1.0, 15.0, 6.5, 3.2, 1.2, 8.4, 2.17, 19, 10};
+    double arrayY[10] = {10.2, 5, 9, 3, 2, 1, 10, 15, 12, 13};
+    double arrayZ[10] = {12.0, 1.0, 15.0, 6.5, 3.2, 1.2, 8.4, 2.17, 19, 10};
+    double arrayT[10] = {0.001,0.002,0.003,0.004,.0.005,0.006,0.007,0.008,0.009};
+    // TODO define MAX og MIN Pixel range
+    // range er fra percent(44) og percent(11) i Y
+    // i x er det 4 og 96
+    DrawCircle(PercentToPixelsWidth(4), (PercentToPixelsHeight(11)), 3.0f, BLUE);
 
-        Vector2 TickerLine = {ticker, PercentToPixelsHeight(45)};
+    for (int i = 0; i < 10; i++) {
+
+      DrawLine
+
     }
 
+   
     return;
 }
 
 int PercentToPixelsHeight(int Percent)
 {
-    if (Percent <= 0 || Percent > 100)
+  if (OUT_OF_RANGE(Percent))
     {
         perror("Procent er ikke i range 1 .. 100");
         return 0;
@@ -137,7 +153,7 @@ int PercentToPixelsHeight(int Percent)
 
 int PercentToPixelsWidth(int Percent)
 {
-    if (Percent <= 0 || Percent > 100)
+  if (OUT_OF_RANGE(Percent))
     {
         perror("Procent er ikke i range 1 .. 100");
         return 0;
