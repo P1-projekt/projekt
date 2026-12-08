@@ -5,6 +5,8 @@
 #define NOGDI
 #define NOUSER
 #include "Input_handler.h"
+#include "functions.h"
+
 // Functions
 #define OUT_OF_RANGE(number) (number <= 0 || number > 100)
 
@@ -31,6 +33,14 @@ struct pixelPosition
     int y;
 };
 
+double VDVX;
+double VDVY;
+double VDVZ;
+
+double RMSX;
+double RMSY;
+double RMSZ;
+
 typedef struct pixelSize pixelSize;
 typedef struct pixelPosition pixelPosition;
 
@@ -50,7 +60,9 @@ int main(void)
 
     int sample_size = data_input(x, y, z);
 
-    //Sleep(15000);
+    calculate(max_inputs, frekvens, x, y, z,
+        &RMSX, &RMSY, &RMSZ, &VDVX, &VDVY, &VDVZ);
+
     // Struct to define the size of program
     pixelSize ProgramSize;
     ProgramSetup(&ProgramSize);
@@ -266,19 +278,13 @@ void DisplayVDVAndRMS(void)
     int Axis_Y = 1;
     int Axis_Z = 2;
 
-    // Dummy resultater for vdv (x, y, z)
-    double VDV[3] = {22.445, 1.354, 5.376};
-
-    // Dummy resultater for RMS (x, y, z)
-    double RMS[3] = {34.534, 1.454, 99.423};
-
     // Text for RMS
-    DrawText(TextFormat("%.3lf", RMS[Axis_X]), PercentToPixelsWidth(5), PercentToPixelsHeight(61), PercentToPixelsHeight(3), BLACK);
-    DrawText(TextFormat("%.3lf", RMS[Axis_Y]), PercentToPixelsWidth(5), PercentToPixelsHeight(76), PercentToPixelsHeight(3), BLACK);
-    DrawText(TextFormat("%.3lf", RMS[Axis_Z]), PercentToPixelsWidth(5), PercentToPixelsHeight(91), PercentToPixelsHeight(3), BLACK);
+    DrawText(TextFormat("%.3lf", RMSX), PercentToPixelsWidth(5), PercentToPixelsHeight(61), PercentToPixelsHeight(3), BLACK);
+    DrawText(TextFormat("%.3lf", RMSY), PercentToPixelsWidth(5), PercentToPixelsHeight(76), PercentToPixelsHeight(3), BLACK);
+    DrawText(TextFormat("%.3lf", RMSZ), PercentToPixelsWidth(5), PercentToPixelsHeight(91), PercentToPixelsHeight(3), BLACK);
 
     // Text for VDV
-    DrawText(TextFormat("%.3lf", VDV[Axis_X]), PercentToPixelsWidth(54), PercentToPixelsHeight(61), PercentToPixelsHeight(3), BLACK);
-    DrawText(TextFormat("%.3lf", VDV[Axis_Y]), PercentToPixelsWidth(54), PercentToPixelsHeight(76), PercentToPixelsHeight(3), BLACK);
-    DrawText(TextFormat("%.3lf", VDV[Axis_Z]), PercentToPixelsWidth(54), PercentToPixelsHeight(91), PercentToPixelsHeight(3), BLACK);
+    DrawText(TextFormat("%.3lf", VDVX), PercentToPixelsWidth(54), PercentToPixelsHeight(61), PercentToPixelsHeight(3), BLACK);
+    DrawText(TextFormat("%.3lf", VDVY), PercentToPixelsWidth(54), PercentToPixelsHeight(76), PercentToPixelsHeight(3), BLACK);
+    DrawText(TextFormat("%.3lf", VDVZ), PercentToPixelsWidth(54), PercentToPixelsHeight(91), PercentToPixelsHeight(3), BLACK);
 }
