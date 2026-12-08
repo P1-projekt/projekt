@@ -40,6 +40,7 @@ void DrawGraph(void);
 int PercentToPixelsHeight(int Percent);
 int PercentToPixelsWidth(int Percent);
 double HighestNumberInArray(double *AccelerationArray, int NumberOfElementsInArray);
+void DisplayVDVAndRMS(void);
 
 int main(void)
 {
@@ -97,6 +98,7 @@ void DrawShapes(void)
         DrawBackgroundShapes();
         DrawGraph();
         DrawTextTitles();
+        DisplayVDVAndRMS();
 
         EndDrawing();
     }
@@ -269,4 +271,27 @@ double HighestNumberInArray(double *AccelerationArray, int NumberOfElementsInArr
     }
 
     return MaxAcceleration;
+}
+
+void DisplayVDVAndRMS(void)
+{
+    int Axis_X = 0;
+    int Axis_Y = 1;
+    int Axis_Z = 2;
+
+    // Dummy resultater for vdv (x, y, z)
+    double VDV[3] = {22.445, 1.354, 5.376};
+
+    // Dummy resultater for RMS (x, y, z)
+    double RMS[3] = {34.534, 1.454, 99.423};
+
+    // Text for RMS
+    DrawText(TextFormat("%.3lf", RMS[Axis_X]), PercentToPixelsWidth(5), PercentToPixelsHeight(61), PercentToPixelsHeight(3), BLACK);
+    DrawText(TextFormat("%.3lf", RMS[Axis_Y]), PercentToPixelsWidth(5), PercentToPixelsHeight(76), PercentToPixelsHeight(3), BLACK);
+    DrawText(TextFormat("%.3lf", RMS[Axis_Z]), PercentToPixelsWidth(5), PercentToPixelsHeight(91), PercentToPixelsHeight(3), BLACK);
+
+    // Text for VDV
+    DrawText(TextFormat("%.3lf", VDV[Axis_X]), PercentToPixelsWidth(54), PercentToPixelsHeight(61), PercentToPixelsHeight(3), BLACK);
+    DrawText(TextFormat("%.3lf", VDV[Axis_Y]), PercentToPixelsWidth(54), PercentToPixelsHeight(76), PercentToPixelsHeight(3), BLACK);
+    DrawText(TextFormat("%.3lf", VDV[Axis_Z]), PercentToPixelsWidth(54), PercentToPixelsHeight(91), PercentToPixelsHeight(3), BLACK);
 }
