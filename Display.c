@@ -19,6 +19,11 @@
 #define DASH_LENGTH 2
 #define MONITOR_USED_PERCENTAGE 0.75
 #define LINE_THICKNESS 2.5f
+#define EAV_RMS 0.5
+#define ELV_RMS 1.15
+#define EAV_VDV 9.1
+#define ELV_VDV 21.0
+#define DOT_RADIUS PercentToPixelsHeight(1)
 
 // Hvis sat til 1 generes noget tilfældig dummy data hvis man vil teste softwaren uden sensor. ved 0 kører programmet kun med sensor tilknyttet
 #define TEST_MODE 1
@@ -58,6 +63,7 @@ int PercentToPixelsHeight(int Percent);
 int PercentToPixelsWidth(int Percent);
 double HighestNumberInArray(double *AccelerationArray, int NumberOfElementsInArray);
 void DisplayVDVAndRMS(void);
+Color IsValueExceeded(double Value, double ELV, double EAV);
 
 int main(void)
 {
@@ -110,7 +116,7 @@ void ProgramSetup(pixelSize *ProgramSize)
     ProgramSize->Width = MonitorSize.Width * MONITOR_USED_PERCENTAGE;
     ProgramSize->Height = MonitorSize.Height * MONITOR_USED_PERCENTAGE;
     SetWindowSize(ProgramSize->Width, ProgramSize->Height);
-    SetTargetFPS(1);
+    SetTargetFPS(30);
     // Centers program position
     CenterProgramPosition.x = (MonitorSize.Width - ProgramSize->Width) / 2;
     CenterProgramPosition.y = (MonitorSize.Height - ProgramSize->Height) / 2;
@@ -256,6 +262,10 @@ void DrawTextTitles(void)
     DrawText("RMS", PercentToPixelsWidth(3), PercentToPixelsHeight(52), PercentToPixelsHeight(3), BLACK);
     DrawText("VDV", PercentToPixelsWidth(52), PercentToPixelsHeight(52), PercentToPixelsHeight(3), BLACK);
 
+    // Limit values
+    DrawText("EAV > 9.1 | ELV > 21.0", PercentToPixelsWidth(52), PercentToPixelsHeight(56), PercentToPixelsHeight(2), BLACK);
+    DrawText("EAV > 0.5 | ELV > 1.15", PercentToPixelsWidth(3), PercentToPixelsHeight(56), PercentToPixelsHeight(2), BLACK);
+
     // x, y and z for RMS
     DrawText("X:", PercentToPixelsWidth(3), PercentToPixelsHeight(61), PercentToPixelsHeight(3), BLACK);
     DrawText("Y:", PercentToPixelsWidth(3), PercentToPixelsHeight(76), PercentToPixelsHeight(3), BLACK);
@@ -286,9 +296,6 @@ double HighestNumberInArray(double *AccelerationArray, int NumberOfElementsInArr
 
 void DisplayVDVAndRMS(void)
 {
-    int Axis_X = 0;
-    int Axis_Y = 1;
-    int Axis_Z = 2;
 
     // Text for RMS
     DrawText(TextFormat("%.3lf", RMSX), PercentToPixelsWidth(5), PercentToPixelsHeight(61), PercentToPixelsHeight(3), BLACK);
@@ -299,4 +306,27 @@ void DisplayVDVAndRMS(void)
     DrawText(TextFormat("%.3lf", VDVX), PercentToPixelsWidth(54), PercentToPixelsHeight(61), PercentToPixelsHeight(3), BLACK);
     DrawText(TextFormat("%.3lf", VDVY), PercentToPixelsWidth(54), PercentToPixelsHeight(76), PercentToPixelsHeight(3), BLACK);
     DrawText(TextFormat("%.3lf", VDVZ), PercentToPixelsWidth(54), PercentToPixelsHeight(91), PercentToPixelsHeight(3), BLACK);
+
+    DrawCircle(PercentToPixelsWidth(48), PercentToPixelsHeight(62), DOT_RADIUS, IsValueExceeded(RMSX, ELV_RMS, EAV_RMS));
+    DrawCircle(PercentToPixelsWidth(48), PercentToPixelsHeight(77), DOT_RADIUS, IsValueExceeded(RMSY, ELV_RMS, EAV_RMS));
+    DrawCircle(PercentToPixelsWidth(48), PercentToPixelsHeight(92), DOT_RADIUS, IsValueExceeded(RMSZ, ELV_RMS, EAV_RMS));
+
+    DrawCircle(PercentToPixelsWidth(97), PercentToPixelsHeight(62), DOT_RADIUS, IsValueExceeded(VDVX, ELV_VDV, EAV_VDV));
+    DrawCircle(PercentToPixelsWidth(97), PercentToPixelsHeight(77), DOT_RADIUS, IsValueExceeded(VDVY, ELV_VDV, EAV_VDV));
+    DrawCircle(PercentToPixelsWidth(97), PercentToPixelsHeight(92), DOT_RADIUS, IsValueExceeded(VDVZ, ELV_VDV, EAV_VDV));
+}
+
+Color IsValueExceeded(double Value, double ELV, double EAV)
+{
+    if (Value > ELV)
+    {
+        return RED;
+    }
+
+    if (Value > EAV)
+    {
+        return YELLOW;
+    }
+
+    return GREEN;
 }
