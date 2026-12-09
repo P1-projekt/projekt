@@ -6,6 +6,7 @@
 #define NOUSER
 #include "Input_handler.h"
 #include "functions.h"
+#include "DUMMY_DATA.h"
 
 // Functions
 #define OUT_OF_RANGE(number) (number <= 0 || number > 100)
@@ -18,6 +19,9 @@
 #define DASH_LENGTH 2
 #define MONITOR_USED_PERCENTAGE 0.75
 #define LINE_THICKNESS 2.5f
+
+// Hvis sat til 1 generes noget tilfældig dummy data hvis man vil teste softwaren uden sensor. ved 0 kører programmet kun med sensor tilknyttet
+#define TEST_MODE 1
 
 // Struct used to define sizes in pixels
 struct pixelSize
@@ -57,17 +61,26 @@ void DisplayVDVAndRMS(void);
 
 int main(void)
 {
+    int sample_size;
 
-    int sample_size = data_input(x, y, z);
+    if (TEST_MODE)
+    {
+        sample_size = 5000;
+        GenerateDummyData(x, y, z);
+    }
+    else
+    {
+        sample_size = data_input(x, y, z);
+    }
 
-    calculate(max_inputs, frekvens, x, y, z,
-        &RMSX, &RMSY, &RMSZ, &VDVX, &VDVY, &VDVZ);
+    calculate(MAX_INPUTS, frekvens, x, y, z,
+              &RMSX, &RMSY, &RMSZ, &VDVX, &VDVY, &VDVZ);
 
     // Struct to define the size of program
     pixelSize ProgramSize;
     ProgramSetup(&ProgramSize);
 
-    DrawShapes(x,y,z, sample_size);
+    DrawShapes(x, y, z, sample_size);
 
     CloseWindow();
     return 0;
@@ -75,7 +88,6 @@ int main(void)
 
 void ProgramSetup(pixelSize *ProgramSize)
 {
-    printf("Test!");
     pixelSize MonitorSize;
     pixelPosition CenterProgramPosition;
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
@@ -115,7 +127,7 @@ void DrawShapes(double x[], double y[], double z[], int sample_size)
         ClearBackground(WHITE);
 
         DrawBackgroundShapes();
-        DrawGraph(x,y,z, sample_size);
+        DrawGraph(x, y, z, sample_size);
         DrawTextTitles();
         DisplayVDVAndRMS();
 
@@ -153,9 +165,9 @@ void DrawGraph(double x[], double y[], double z[], int sample_size)
     DrawLineDashed(CenterLeft, CenterRight, DASH_SIZE, DASH_LENGTH, BLACK);
 
     // Dummy datapoints
-    //double *AccelerationX = x;
-    //double *AccelerationY = y;
-    //double *AccelerationZ = z;
+    // double *AccelerationX = x;
+    // double *AccelerationY = y;
+    // double *AccelerationZ = z;
 
     // Finds the number of element in the acceleration arrays
     int NumberOfElementsInArray = sample_size;

@@ -1,17 +1,16 @@
-#include <stdio.h>      // Giver adgang til printf() og andre input/output-funktioner.
-#include <windows.h>    // Giver adgang til Windows-funktioner som COM-port og ReadFile().
-#include <string.h>     // Giver adgang til tekstfunktioner som strcmp(), strncmp() og strcspn().
-#include <stdlib.h>     // Giver adgang til generelle standardfunktioner.
-
+#include <stdio.h>   // Giver adgang til printf() og andre input/output-funktioner.
+#include <windows.h> // Giver adgang til Windows-funktioner som COM-port og ReadFile().
+#include <string.h>  // Giver adgang til tekstfunktioner som strcmp(), strncmp() og strcspn().
+#include <stdlib.h>  // Giver adgang til generelle standardfunktioner.
 
 // Antallet af målinger, som vi maksimalt kan gemme.
 // Der er plads til 5000 målinger for hver akse.
-#define max_inputs 5000
+#define MAX_INPUTS 5000
 
 // Tre arrays, der gemmer accelerationsmålingerne fra MPU-6050.
-double x[max_inputs];
-double y[max_inputs];
-double z[max_inputs];
+double x[MAX_INPUTS];
+double y[MAX_INPUTS];
+double z[MAX_INPUTS];
 
 // --------------------------------------------------
 // DATA INPUT
@@ -19,25 +18,27 @@ double z[max_inputs];
 // Gemmer X-, Y- og Z-værdier i separate arrays.
 // --------------------------------------------------
 
-int data_input(double x[], double y[], double z[]) {
+int data_input(double x[], double y[], double z[])
+{
 
     // Opretter forbindelse til Arduinoens COM-port.
     // COM4 er den port, som Arduinoen er tilsluttet.
     HANDLE serial = CreateFileA(
-        "\\\\.\\COM4",       // Arduinoens COM-port.
-        GENERIC_READ,        // Vi skal kun modtage data.
-        0,                   // COM-porten må ikke deles med andre programmer.
-        NULL,                // Standard sikkerhedsindstillinger.
-        OPEN_EXISTING,       // Åbner en eksisterende COM-port.
-        0,                   // Standardindstillinger.
-        NULL                 // Ingen alternativ filhåndtering.
+        "\\\\.\\COM4", // Arduinoens COM-port.
+        GENERIC_READ,  // Vi skal kun modtage data.
+        0,             // COM-porten må ikke deles med andre programmer.
+        NULL,          // Standard sikkerhedsindstillinger.
+        OPEN_EXISTING, // Åbner en eksisterende COM-port.
+        0,             // Standardindstillinger.
+        NULL           // Ingen alternativ filhåndtering.
     );
 
     // Kontrollerer, om COM-porten blev åbnet korrekt.
     // INVALID_HANDLE_VALUE betyder, at åbningen mislykkedes.
-    if (serial == INVALID_HANDLE_VALUE) {
+    if (serial == INVALID_HANDLE_VALUE)
+    {
         printf("Porten kunne ikke aabnes!\n");
-        return -1;           // Returnerer -1 for at angive en fejl.
+        return -1; // Returnerer -1 for at angive en fejl.
     }
 
     // DCB indeholder indstillingerne for den serielle forbindelse.
@@ -65,7 +66,8 @@ int data_input(double x[], double y[], double z[]) {
     settings.Parity = NOPARITY;
 
     // Forsøger at anvende de nye indstillinger på COM-porten.
-    if (!SetCommState(serial, &settings)) {
+    if (!SetCommState(serial, &settings))
+    {
         printf("Kunne ikke konfigurere COM-porten\n");
         CloseHandle(serial); // Lukker COM-porten, inden funktionen afsluttes.
         return -1;
@@ -81,7 +83,8 @@ int data_input(double x[], double y[], double z[]) {
     timeout.ReadTotalTimeoutConstant = 50;
 
     // Anvender timeout-indstillingerne på COM-porten.
-    if (!SetCommTimeouts(serial, &timeout)) {
+    if (!SetCommTimeouts(serial, &timeout))
+    {
         printf("Kunne ikke indstille timeout\n");
         CloseHandle(serial);
         return -1;
@@ -113,18 +116,21 @@ int data_input(double x[], double y[], double z[]) {
 
     // Fortsætter med at modtage data, indtil vi har nået den maksimale
     // kapacitet i arrays eller modtaget afslutningssignalet END.
-    while (sample_count < max_inputs) {
+    while (sample_count < MAX_INPUTS)
+    {
 
         // Forsøger at læse op til 128 bytes fra Arduinoens COM-port.
         // BytesRead fortæller, hvor mange bytes der faktisk blev modtaget.
-        if (!ReadFile(serial, buffer, sizeof(buffer), &BytesRead, NULL)) {
+        if (!ReadFile(serial, buffer, sizeof(buffer), &BytesRead, NULL))
+        {
             printf("Fejl ved modtagelse af data\n");
             CloseHandle(serial);
             return -1;
         }
 
         // Udskriver antallet af modtagne bytes.
-        if (BytesRead > 0) {
+        if (BytesRead > 0)
+        {
             printf("Modtog %lu bytes fra Arduino\n",
                    (unsigned long)BytesRead);
 
@@ -134,15 +140,18 @@ int data_input(double x[], double y[], double z[]) {
 
         // Gennemgår alle de bytes, som netop er modtaget.
         // En ReadFile()-læsning indeholder ikke nødvendigvis hele linjer.
-        for (DWORD i = 0; i < BytesRead; i++) {
+        for (DWORD i = 0; i < BytesRead; i++)
+        {
 
             // Kontrollerer, om den aktuelle byte er newline ('\n').
             // Det betyder, at en hel linje er modtaget.
-            if (buffer[i] == '\n') {
+            if (buffer[i] == '\n')
+            {
 
                 // Behandler kun linjen, hvis den ikke allerede er blevet
                 // markeret til at blive ignoreret.
-                if (!discard_line) {
+                if (!discard_line)
+                {
 
                     // Tilføjer '\0' for at gøre tegnene til en C-tekststreng.
                     line[line_length] = '\0';
@@ -153,7 +162,8 @@ int data_input(double x[], double y[], double z[]) {
 
                     // Kontrollerer, om Arduinoen har sendt afslutningssignalet.
                     // END betyder, at målingen er færdig.
-                    if (strcmp(line, "END") == 0) {
+                    if (strcmp(line, "END") == 0)
+                    {
                         goto finished;
                     }
 
@@ -162,7 +172,8 @@ int data_input(double x[], double y[], double z[]) {
                     // Disse oplysninger er ikke accelerationsmålinger.
                     if (strncmp(line, "ELAPSED_US:", 11) == 0 ||
                         strncmp(line, "INTERRUPTS:", 11) == 0 ||
-                        strncmp(line, "SAMPLES_SENT:", 13) == 0) {
+                        strncmp(line, "SAMPLES_SENT:", 13) == 0)
+                    {
 
                         // Udskriver den diagnostiske linje.
                         printf("%s\n", line);
@@ -174,7 +185,8 @@ int data_input(double x[], double y[], double z[]) {
                     // Kun andre linjer undersøges som mulige målinger.
                     if (strcmp(line, "START") != 0 &&
                         strcmp(line, "X,Y,Z") != 0 &&
-                        line_length > 0) {
+                        line_length > 0)
+                    {
 
                         // Midlertidige variabler til de tre accelerationsværdier.
                         double tempx, tempy, tempz;
@@ -183,7 +195,8 @@ int data_input(double x[], double y[], double z[]) {
                         // %lf bruges til at læse double-værdier.
                         // sscanf() returnerer antallet af værdier, der blev læst.
                         if (sscanf(line, "%lf,%lf,%lf",
-                                   &tempx, &tempy, &tempz) == 3) {
+                                   &tempx, &tempy, &tempz) == 3)
+                        {
 
                             // Gemmer X-, Y- og Z-værdierne i deres respektive arrays.
                             x[sample_count] = tempx;
@@ -194,7 +207,8 @@ int data_input(double x[], double y[], double z[]) {
                             sample_count++;
 
                             // Udskriver status for hver 100. gyldige måling.
-                            if (sample_count % 100 == 0) {
+                            if (sample_count % 100 == 0)
+                            {
                                 printf("Gyldige maalinger: %d\n", sample_count);
                                 fflush(stdout);
                             }
@@ -210,14 +224,17 @@ int data_input(double x[], double y[], double z[]) {
             }
 
             // Hvis den aktuelle byte ikke er newline, tilføjes den til linjen.
-            else {
+            else
+            {
 
                 // Tilføjer kun tegn, hvis linjen ikke allerede er for lang.
-                if (!discard_line) {
+                if (!discard_line)
+                {
 
                     // Kontrollerer, at der stadig er plads i line-bufferen.
                     // Der reserveres én plads til afsluttende '\0'.
-                    if (line_length < (int)sizeof(line) - 1) {
+                    if (line_length < (int)sizeof(line) - 1)
+                    {
 
                         // Tilføjer den modtagne byte til den aktuelle linje.
                         line[line_length] = buffer[i];
@@ -227,7 +244,8 @@ int data_input(double x[], double y[], double z[]) {
                     }
 
                     // Hvis linjen er for lang, ignoreres resten af den.
-                    else {
+                    else
+                    {
                         discard_line = 1;
                     }
                 }
@@ -235,16 +253,17 @@ int data_input(double x[], double y[], double z[]) {
         }
     }
 
-    for (int i = 0; i < sample_count && i < 5; i++) {
+    for (int i = 0; i < sample_count && i < 5; i++)
+    {
 
         // Udskriver X-, Y- og Z-værdierne med tre decimaler.
         printf("X: %.3f  Y: %.3f  Z: %.3f\n",
                x[i], y[i], z[i]);
     }
 
-    // Programmet fortsætter hertil, når Arduinoen har sendt END,
-    // eller når det maksimale antal målinger er nået.
-    finished:
+// Programmet fortsætter hertil, når Arduinoen har sendt END,
+// eller når det maksimale antal målinger er nået.
+finished:
 
     // Lukker COM-porten og frigiver Windows' ressourcer.
     CloseHandle(serial);
@@ -252,7 +271,6 @@ int data_input(double x[], double y[], double z[]) {
     // Returnerer antallet af gyldige målinger til main().
     return sample_count;
 }
-
 
 // --------------------------------------------------
 // MAIN

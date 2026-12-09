@@ -1,29 +1,31 @@
 #include <stdio.h>
 #include <math.h>
 
-#define max_inputs 12
-#define solo_array_inputs max_inputs/3
+#define max_input 12
+#define solo_array_inputs max_input / 3
 #define frekvens 500
 
-//RMS: Root Mean Square
-//VDV: Vibration Dose Value
+// RMS: Root Mean Square
+// VDV: Vibration Dose Value
 void calculate(const int input_amount, double vs,
-                const double x[input_amount], const double y[input_amount], const double z[input_amount], 
-                double* rms_pk_x, double* rms_pk_y, double* rms_pk_z, 
-                double* vdv_pk_x, double* vdv_pk_y, double* vdv_pk_z){
+               const double x[input_amount], const double y[input_amount], const double z[input_amount],
+               double *rms_pk_x, double *rms_pk_y, double *rms_pk_z,
+               double *vdv_pk_x, double *vdv_pk_y, double *vdv_pk_z)
+{
 
-    //RMS Function
-    //rms_func := a -> sqrt( (1/N) * add(a[i]^2, i = 1..N) ):
+    // RMS Function
+    // rms_func := a -> sqrt( (1/N) * add(a[i]^2, i = 1..N) ):
 
     double N = input_amount;
 
-    double value_1 = 1/N; 
+    double value_1 = 1 / N;
 
     double rms_sigma_pow2_x = 0;
     double rms_sigma_pow2_y = 0;
     double rms_sigma_pow2_z = 0;
 
-    for (int i = 0; i < N; i++){
+    for (int i = 0; i < N; i++)
+    {
         rms_sigma_pow2_x += pow(x[i], 2);
         rms_sigma_pow2_y += pow(y[i], 2);
         rms_sigma_pow2_z += pow(z[i], 2);
@@ -33,20 +35,18 @@ void calculate(const int input_amount, double vs,
     *rms_pk_y = sqrt(rms_sigma_pow2_y * value_1);
     *rms_pk_z = sqrt(rms_sigma_pow2_z * value_1);
 
-
-
     double vdv_sigma_pow4_x = 0;
     double vdv_sigma_pow4_y = 0;
     double vdv_sigma_pow4_z = 0;
 
-    double value_2 = 1/vs;
+    double value_2 = 1 / vs;
 
-    for (int i = 0; i < N; i++){
+    for (int i = 0; i < N; i++)
+    {
         vdv_sigma_pow4_x += pow(x[i], 4);
         vdv_sigma_pow4_y += pow(y[i], 4);
         vdv_sigma_pow4_z += pow(z[i], 4);
     }
-
 
     *vdv_pk_x = pow(vdv_sigma_pow4_x * value_2, (0.25));
     *vdv_pk_y = pow(vdv_sigma_pow4_y * value_2, (0.25));
@@ -58,8 +58,8 @@ void calculate(const int input_amount, double vs,
 int test_calculations(const int input_amount, double vs,
                       const double x[input_amount], const double y[input_amount], const double z[input_amount],
                       double expected_rms_x, double expected_rms_y, double expected_rms_z,
-                      double expected_vdv_x, double expected_vdv_y, double expected_vdv_z){    
-    
+                      double expected_vdv_x, double expected_vdv_y, double expected_vdv_z){
+
     int fails = 0;
 
     double rms_pk_x = 0;
@@ -70,8 +70,8 @@ int test_calculations(const int input_amount, double vs,
     double vdv_pk_z = 0;
 
     calculate(input_amount, vs,
-                x, y, z, 
-                &rms_pk_x, &rms_pk_y, &rms_pk_z, 
+                x, y, z,
+                &rms_pk_x, &rms_pk_y, &rms_pk_z,
                 &vdv_pk_x, &vdv_pk_y, &vdv_pk_z);
 
 
@@ -113,16 +113,16 @@ int test_calculations(const int input_amount, double vs,
 
 
 void test_cases(){
-    
+
     int total_fails = 0;
-    
+
     //TEST 1
     double vs = 1000;
 
     double phantom_x_1[] = {0.124,  0.218,  -0.156};
     double phantom_y_1[] = {-0.083, -0.145, 0.092};
     double phantom_z_1[] = {9.742,  9.891,  9.654};
- 
+
     double rms_expected_phantom_x_1 = 0.1705246805;
     double rms_expected_phantom_y_1 = 0.1101181184;
     double rms_expected_phantom_z_1 = 9.762823379;
@@ -172,7 +172,7 @@ void test_cases(){
     double phantom_x_3[] = {0.405,  -0.231,  0.167};
     double phantom_y_3[] = {-0.238, 0.153, -0.097};
     double phantom_z_3[] = {10.342,  9.621,  9.95};
- 
+
     double rms_expected_phantom_x_3 = 0.2859341416;
     double rms_expected_phantom_y_3 = 0.1726866140;
     double rms_expected_phantom_z_3 = 9.975354714;
@@ -189,7 +189,7 @@ void test_cases(){
     //-------------------------------------------------------------------------------------------------------------
 
 
-    
+
     if (total_fails == 0){
         printf("TESTS ran with SUCCESS!");
     } else {
