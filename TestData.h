@@ -1,3 +1,11 @@
+// ------------------------------------------------------
+// AI-Genereret
+// Alt på denne side er genereret med kunstig
+// intellegens og anvendes til generere tilfældig
+// data til at teste vores anden software.
+//
+// ------------------------------------------------------
+
 #ifndef DUMMY_DATA_H
 #define DUMMY_DATA_H
 

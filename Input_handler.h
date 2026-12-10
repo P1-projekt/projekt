@@ -1,7 +1,7 @@
-#include <stdio.h>   // Giver adgang til printf() og andre input/output-funktioner.
-#include <windows.h> // Giver adgang til Windows-funktioner som COM-port og ReadFile().
-#include <string.h>  // Giver adgang til tekstfunktioner som strcmp(), strncmp() og strcspn().
-#include <stdlib.h>  // Giver adgang til generelle standardfunktioner.
+#include <stdio.h>
+#include <windows.h>
+#include <string.h>
+#include <stdlib.h>
 
 // Antallet af målinger, som vi maksimalt kan gemme.
 // Der er plads til 5000 målinger for hver akse.
@@ -33,12 +33,10 @@ int data_input(double x[], double y[], double z[])
         NULL           // Ingen alternativ filhåndtering.
     );
 
-    // Kontrollerer, om COM-porten blev åbnet korrekt.
-    // INVALID_HANDLE_VALUE betyder, at åbningen mislykkedes.
     if (serial == INVALID_HANDLE_VALUE)
     {
         printf("Porten kunne ikke aabnes!\n");
-        return -1; // Returnerer -1 for at angive en fejl.
+        return -1;
     }
 
     // DCB indeholder indstillingerne for den serielle forbindelse.
@@ -271,41 +269,3 @@ finished:
     // Returnerer antallet af gyldige målinger til main().
     return sample_count;
 }
-
-// --------------------------------------------------
-// MAIN
-// Programmets hovedfunktion.
-// Starter dataindsamlingen og viser resultaterne.
-// --------------------------------------------------
-/*
-int main(void) {
-
-    // Starter modtagelsen af data fra Arduinoen.
-    // Funktionen returnerer antallet af målinger eller -1 ved fejl.
-    int sample_count = data_input(x, y, z);
-
-    // Kontrollerer, om der opstod en fejl under modtagelsen.
-    if (sample_count < 0) {
-        printf("Fejl: Data kunne ikke modtages!\n");
-        return 1; // Afslutter programmet med en fejlkode.
-    }
-
-    // Udskriver det samlede antal modtagne målinger.
-    printf("Modtagne maalinger: %d\n", sample_count);
-
-    // Udskriver en overskrift til de første fem målinger.
-    printf("\nDe foerste maalinger:\n");
-
-    // Gennemgår de første fem målinger.
-    // Hvis der er færre end fem målinger, vises kun dem, der findes.
-    for (int i = 0; i < sample_count && i < 5; i++) {
-
-        // Udskriver X-, Y- og Z-værdierne med tre decimaler.
-        printf("X: %.3f  Y: %.3f  Z: %.3f\n",
-               x[i], y[i], z[i]);
-    }
-
-    // Returnerer 0 for at angive, at programmet er afsluttet korrekt.
-    return 0;
-}
-*/
