@@ -73,14 +73,30 @@ int CalculateRMSAndVDV(const int SampleSize, double DataPerSecond,
     return 0;
 }
 
+/**
+   Test data against expected data results 
 
+    @param input_amount length of sample aryes 
+    @param vs Sequence of measurements per second 
+    @param x Input data from the x axis
+    @param y Input data from the y axis
+    @param z Input data from the z axis
+    @param expected_rms_x The expected value of rms_x
+    @param expected_rms_y The expected value of rms_y
+    @param expected_rms_z The expected value of rms_z
+    @param expected_vdv_x The expected value of vdv_x
+    @param expected_vdv_y The expected value of vdv_y
+    @param expected_vdv_z The expected value of vdv_z 
+    @return Returns the number of errors found.
+
+ */
 int test_calculations(const int input_amount, double vs,
                       const double x[input_amount], const double y[input_amount], const double z[input_amount],
                       double expected_rms_x, double expected_rms_y, double expected_rms_z,
                       double expected_vdv_x, double expected_vdv_y, double expected_vdv_z){    
-    
-    int fails = 0;
 
+    // Sets used variables 
+    int fails = 0;
     double rms_pk_x = 0;
     double rms_pk_y = 0;
     double rms_pk_z = 0;
@@ -88,40 +104,37 @@ int test_calculations(const int input_amount, double vs,
     double vdv_pk_y = 0;
     double vdv_pk_z = 0;
 
+    //Runs calculations and sets the values to the results
     calculate(input_amount, vs,
                 x, y, z, 
                 &rms_pk_x, &rms_pk_y, &rms_pk_z, 
                 &vdv_pk_x, &vdv_pk_y, &vdv_pk_z);
 
-
+    //We set a tolerance of six decimal places because the number of bits we receive and expected can vary, we therefore only look at the first six decimal places.
     double tol = 1e-6;
 
+    //If the difference between the two values is smaller than the tolerance, the condition is true. 
+    // We use ! to check if the condition is false. If it is false, we print both values and increase fails by 1
     if (!(fabs(rms_pk_x - expected_rms_x) < tol)){
         printf("RMS_x: FEJL!!\nActual:   %lf\nExpected: %lf\n\n", rms_pk_x, expected_rms_x);
         fails++;
     }
-
     if (!(fabs(rms_pk_y - expected_rms_y) < tol)){
         printf("RMS_y: FEJL!!\nActual:   %lf\nExpected: %lf\n\n", rms_pk_y, expected_rms_y);
         fails++;
     }
-
     if (!(fabs(rms_pk_z - expected_rms_z) < tol)){
         printf("RMS_z: FEJL!!\nActual:   %lf\nExpected: %lf\n\n", rms_pk_z, expected_rms_z);
         fails++;
     }
-
-
     if (!(fabs(vdv_pk_x - expected_vdv_x) < tol)){
         printf("VDV_x: FEJL!!\nActual:   %lf\nExpected: %lf\n\n", vdv_pk_x, expected_vdv_x);
         fails++;
     }
-
     if (!(fabs(vdv_pk_y - expected_vdv_y) < tol)){
         printf("VDV_y: FEJL!!\nActual:   %lf\nExpected: %lf\n\n", vdv_pk_y, expected_vdv_y);
         fails++;
     }
-
     if (!(fabs(vdv_pk_z - expected_vdv_z) < tol)){
         printf("VDV_z: FEJL!!\nActual:   %lf\nExpected: %lf\n\n", vdv_pk_z, expected_vdv_z);
         fails++;
@@ -175,7 +188,7 @@ void test_cases(){
     double vdv_expected_phantom_z_2 = 2.498837556;
 
 
-    total_fails += test_calculations(4, vs,
+    total_fails += test_calculations((sizeof(phantom_x_2)/sizeof(double)), vs,
                       phantom_x_2, phantom_y_2, phantom_z_2,
                       rms_expected_phantom_x_2, rms_expected_phantom_y_2, rms_expected_phantom_z_2,
                       vdv_expected_phantom_x_2, vdv_expected_phantom_y_2, vdv_expected_phantom_z_2);
