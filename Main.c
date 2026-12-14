@@ -72,10 +72,10 @@ double RMSZ;
 void ProgramSetup(void);
 
 // Graphics and visualization
-void DrawDashboard(double x[], double y[], double z[], int SampleSize);
+void DrawDashboard(double X[], double Y[], double Z[], int SampleSize);
 void DrawTextTitles(void);
 void DrawBackgroundShapes(void);
-void DrawGraph(double x[], double y[], double z[], int SampleSize);
+void DrawGraph(double X[], double Y[], double Z[], int SampleSize);
 void DisplayVDVAndRMS(void);
 
 // Conversions
@@ -97,22 +97,22 @@ int main(void)
     if (TEST_MODE)
     {
         SampleSize = TEST_MODE_SAMPLE_SIZE;
-        GenerateDummyData(x, y, z);
+        GenerateDummyData(X, Y, Z);
     }
     else
     {
-        SampleSize = data_input(x, y, z);
+        SampleSize = DataInput(X, Y, Z);
     }
 
     // Calculate RMS and VDV for each axis
-    CalculateRMSAndVDV(MAX_INPUTS, DATA_PER_SECOND, x, y, z,
+    CalculateRMSAndVDV(MAX_INPUTS, DATA_PER_SECOND, X, Y, Z,
                        &RMSX, &RMSY, &RMSZ, &VDVX, &VDVY, &VDVZ);
 
     // Initializes the program and determines its window size
     ProgramSetup();
 
     // Displaying the program
-    DrawDashboard(x, y, z, SampleSize);
+    DrawDashboard(X, Y, Z, SampleSize);
 
     // Terminates the program
     CloseWindow();
@@ -156,7 +156,7 @@ void ProgramSetup(void)
     return;
 }
 
-void DrawDashboard(double x[], double y[], double z[], int SampleSize)
+void DrawDashboard(double X[], double Y[], double Z[], int SampleSize)
 {
     while (!WindowShouldClose())
     {
@@ -164,7 +164,7 @@ void DrawDashboard(double x[], double y[], double z[], int SampleSize)
         ClearBackground(WHITE);
 
         DrawBackgroundShapes();
-        DrawGraph(x, y, z, SampleSize);
+        DrawGraph(X, Y, Z, SampleSize);
         DrawTextTitles();
         DisplayVDVAndRMS();
 
@@ -187,7 +187,7 @@ void DrawBackgroundShapes(void)
     return;
 }
 
-void DrawGraph(double x[], double y[], double z[], int NumberOfElementsInArray)
+void DrawGraph(double X[], double Y[], double Z[], int NumberOfElementsInArray)
 {
     // Outer lines of graph
     Vector2 LeftGraphStart = {PercentToPixelsWidth(9), PercentToPixelsHeight(44)};
@@ -206,9 +206,9 @@ void DrawGraph(double x[], double y[], double z[], int NumberOfElementsInArray)
     // Calculate the last sample time, as the first sample start at t = 0
     double LastSampleTime = (NumberOfElementsInArray - 1) / DATA_PER_SECOND;
 
-    double MaxAccelerationX = HighestNumberInArray(x, NumberOfElementsInArray);
-    double MaxAccelerationY = HighestNumberInArray(y, NumberOfElementsInArray);
-    double MaxAccelerationZ = HighestNumberInArray(z, NumberOfElementsInArray);
+    double MaxAccelerationX = HighestNumberInArray(X, NumberOfElementsInArray);
+    double MaxAccelerationY = HighestNumberInArray(Y, NumberOfElementsInArray);
+    double MaxAccelerationZ = HighestNumberInArray(Z, NumberOfElementsInArray);
 
     // Points to display on graph
     Vector2 DataPointX[NumberOfElementsInArray];
@@ -228,9 +228,9 @@ void DrawGraph(double x[], double y[], double z[], int NumberOfElementsInArray)
         DataPointY[i].x = LeftGraphStart.x + (T_Axes[i] / LastSampleTime) * GraphWidth;
         DataPointZ[i].x = LeftGraphStart.x + (T_Axes[i] / LastSampleTime) * GraphWidth;
 
-        DataPointX[i].y = (LeftGraphStart.y - GraphHeight / 2) - (x[i] / MaxAccelerationX) * (GraphHeight / 2);
-        DataPointY[i].y = (LeftGraphStart.y - GraphHeight / 2) - (y[i] / MaxAccelerationY) * (GraphHeight / 2);
-        DataPointZ[i].y = (LeftGraphStart.y - GraphHeight / 2) - (z[i] / MaxAccelerationZ) * (GraphHeight / 2);
+        DataPointX[i].y = (LeftGraphStart.y - GraphHeight / 2) - (X[i] / MaxAccelerationX) * (GraphHeight / 2);
+        DataPointY[i].y = (LeftGraphStart.y - GraphHeight / 2) - (Y[i] / MaxAccelerationY) * (GraphHeight / 2);
+        DataPointZ[i].y = (LeftGraphStart.y - GraphHeight / 2) - (Z[i] / MaxAccelerationZ) * (GraphHeight / 2);
     }
 
     // Draws lines between each point
