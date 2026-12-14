@@ -126,16 +126,6 @@ int data_input(double x[], double y[], double z[])
             return -1;
         }
 
-        // Udskriver antallet af modtagne bytes.
-        if (BytesRead > 0)
-        {
-            printf("Modtog %lu bytes fra Arduino\n",
-                   (unsigned long)BytesRead);
-
-            // Sørger for, at udskriften vises med det samme i konsollen.
-            fflush(stdout);
-        }
-
         // Gennemgår alle de bytes, som netop er modtaget.
         // En ReadFile()-læsning indeholder ikke nødvendigvis hele linjer.
         for (DWORD i = 0; i < BytesRead; i++)
@@ -165,19 +155,6 @@ int data_input(double x[], double y[], double z[])
                         goto finished;
                     }
 
-                    // Kontrollerer, om linjen indeholder diagnostiske
-                    // oplysninger fra Arduinoen.
-                    // Disse oplysninger er ikke accelerationsmålinger.
-                    if (strncmp(line, "ELAPSED_US:", 11) == 0 ||
-                        strncmp(line, "INTERRUPTS:", 11) == 0 ||
-                        strncmp(line, "SAMPLES_SENT:", 13) == 0)
-                    {
-
-                        // Udskriver den diagnostiske linje.
-                        printf("%s\n", line);
-                        fflush(stdout);
-                    }
-
                     // Ignorerer START og en eventuel CSV-overskrift.
                     // Tomme linjer ignoreres også.
                     // Kun andre linjer undersøges som mulige målinger.
@@ -203,13 +180,6 @@ int data_input(double x[], double y[], double z[])
 
                             // Øger antallet af gemte målinger med én.
                             sample_count++;
-
-                            // Udskriver status for hver 100. gyldige måling.
-                            if (sample_count % 100 == 0)
-                            {
-                                printf("Gyldige maalinger: %d\n", sample_count);
-                                fflush(stdout);
-                            }
                         }
                     }
                 }
@@ -250,18 +220,9 @@ int data_input(double x[], double y[], double z[])
             }
         }
     }
-
-    for (int i = 0; i < sample_count && i < 5; i++)
-    {
-
-        // Udskriver X-, Y- og Z-værdierne med tre decimaler.
-        printf("X: %.3f  Y: %.3f  Z: %.3f\n",
-               x[i], y[i], z[i]);
-    }
-
-// Programmet fortsætter hertil, når Arduinoen har sendt END,
-// eller når det maksimale antal målinger er nået.
-finished:
+    // Programmet fortsætter hertil, når Arduinoen har sendt END,
+    // eller når det maksimale antal målinger er nået.
+    finished:
 
     // Lukker COM-porten og frigiver Windows' ressourcer.
     CloseHandle(serial);
